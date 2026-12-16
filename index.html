@@ -151,7 +151,11 @@ input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #37
 </div>
 
 
-<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script>
+const s = document.createElement('script');
+s.src = 'https://unpkg' + '.com/three@0.128.0/build/three.min.js';
+document.head.appendChild(s);
+</script>
 <script>
 const WS_SERVER_URL = "wss://https://onrender.com"; // Вставь wss://... для онлайн-релиза
 let playerColor = "#f3f4f6", currentLobby = null, ws = null;
@@ -1003,5 +1007,7 @@ broadcast({type:'player_state', x:player.x, z:player.z, yaw:player.yaw, color:pl
 renderer.render(scene, camera);
 }
 requestAnimationFrame(animate);
-
+</script>
+</body>
+</html>
 
