@@ -151,14 +151,13 @@ input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #37
 </div>
 
 
-<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
 <script>
 const WS_SERVER_URL = "wss://https://onrender.com"; // Вставь wss://... для онлайн-релиза
 let playerColor = "#f3f4f6", currentLobby = null, ws = null;
 const bc = new BroadcastChannel("custard_nightmare_mp");
 const myId = "P_" + Math.floor(1000 + Math.random()*9000);
-
-Используйте код с осторожностью.
+  
 document.querySelectorAll('.col-dot').forEach(d=>{
 d.onclick=()=>{document.querySelectorAll('.col-dot').forEach(x=>x.classList.remove('active'));d.classList.add('active');playerColor=d.dataset.c;};
 });
