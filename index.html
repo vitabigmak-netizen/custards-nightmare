@@ -146,19 +146,18 @@ function onNet(m){
   if(m.type==='take'&&gState==='play'&&mode==='mp') takeCustard(m.i,false);
 }
 
-  function openMp(){ openModal('mp-m'); const b=document.getElementById('pub-list'); b.innerHTML=''; Object.values(lobbies).filter(l=>l.vis==='public').forEach(l=>{ const d=document.createElement('div'); d.className='row'; d.innerHTML=<span>#${l.code} (${l.mode})</span><button class="btn pri" style="min-width:auto;padding:6px 12px" onclick="joinRoom('${l.code}')">Войти</button>; b.appendChild(d); }); }
-function createLobby(){ const code=String(Math.floor(1000+Math.random()*9000)); lobby={code,host:myId,mode:document.getElementById('mp-mode').value,max:+document.getElementById('mp-max').value,vis:document.getElementById('mp-vis').value,players:[{id:myId,color:pColor}]}; lobbies[code]=lobby; sendNet({type:'ann',lobby}); openModal('room-m'); renderRoom(); }
+function openMp(){ openModal('mp-m'); const b=document.getElementById('pub-list'); b.innerHTML=''; Object.values(lobbies).filter(l=>l.vis==='public').forEach(l=>{ const d=document.createElement('div'); d.className='row'; d.innerHTML=<span>#${l.code} (${l.mode})</span><button class="btn pri" style="min-width:auto;padding:6px 12px" onclick="joinRoom('${l.code}')">Войти</button>; b.appendChild(d); }); }
+function createLobby(){ const code=String(Math.floor(1000+Math.random()*9000)); lobby={code,host:myId,mode:document.getElementById('mp-mode').value,max:+document.getElementById('mp-max').value,vis:document.getElementById('mp-vis').value,players:new Array({id:myId,color:pColor})}; lobbies[code]=lobby; sendNet({type:'ann',lobby}); openModal('room-m'); renderRoom(); }
 function joinByCode(){ const c=document.getElementById('j-code').value.trim(); if(c)joinRoom(c); }
-function joinRoom(code){ lobby=lobbies[code]||{code,host:'?',mode:'collect',players:[{id:myId,color:pColor}]}; sendNet({type:'join',code,p:{id:myId,color:pColor}}); openModal('room-m'); renderRoom(); }
+function joinRoom(code){ lobby=lobbies[code]||{code,host:'?',mode:'collect',players:new Array({id:myId,color:pColor})}; sendNet({type:'join',code,p:{id:myId,color:pColor}}); openModal('room-m'); renderRoom(); }
 function renderRoom(){ document.getElementById('r-title').textContent='ROOM #'+lobby.code; document.getElementById('r-players').innerHTML=lobby.players.map(p=><div class="row"><b>${p.id}</b></div>).join(''); }
 function launchMp(){ if(lobby.mode==='survive_pvp'){ const r=Math.floor(Math.random()*lobby.players.length); lobby.players.forEach((p,i)=>p.isM=(i===r)); } sendNet({type:'start',code:lobby.code,lobby}); closeModals(); startGame('mp'); }
-// Загрузка Three.js без обрезания URL
 const sc = document.createElement('script');
 sc.src = 'https://unpkg' + '.com/three@0.128.0/build/three.min.js';
 sc.onload = init3D;
 document.head.appendChild(sc);
 let renderer, scene, camera, worldG, menuG, fpG, spotL, rArm, lArm, gFlash, monster, menuTinky;
-let gState='menu', mode='campaign', mpMode='collect', custards=[], obs=[], remotes={};
+let gState='menu', mode='campaign', mpMode='collect', custards=new Array(), obs=new Array(), remotes={};
 let col=0, totC=10, chaseT=0, tpT=0, survT=180, stam=100, sprint=false, csT=0, csP='intro', mState='idle', lastCIdx=0;
 const plr={x:0,z:0,yaw:0,pitch:0}; let joyV={x:0,y:0}, jId=null, lId=null, lastL={x:0,y:0};
 function makeFace(scary){
@@ -174,8 +173,8 @@ function makeTubby(o){
 const g=new THREE.Group(), mat=new THREE.MeshLambertMaterial({color:o.color||0xf3f4f6});
 const body=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.72,1.35,12),mat); body.position.y=1.15; g.add(body);
 const tv=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.46,0.12),new THREE.MeshBasicMaterial({color:0x67e8f9})); tv.position.set(0,1.18,0.62); g.add(tv);
-[-0.28,0.28].forEach(x=>{ const l=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.24,0.65,8),mat); l.position.set(x,0.32,0); g.add(l); });
-[-1,1].forEach(s=>{ const a=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.14,0.85,8),mat); a.position.set(s0.8,1.25,0); a.rotation.z=s(o.apose?0.55:0.25); g.add(a); });
+new Array(-0.28,0.28).forEach(x=>{ const l=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.24,0.65,8),mat); l.position.set(x,0.32,0); g.add(l); });
+new Array(-1,1).forEach(s=>{ const a=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.14,0.85,8),mat); a.position.set(s0.8,1.25,0); a.rotation.z=s(o.apose?0.55:0.25); g.add(a); });
 if(!o.headless){
 const h=new THREE.Group(); h.position.y=2.18;
 h.add(new THREE.Mesh(new THREE.SphereGeometry(0.54,14,12),mat));
@@ -207,7 +206,7 @@ setupMenu();
 requestAnimationFrame(loop);
 }
 function setupMenu(){
-while(menuG.children.length)menuG.remove(menuG.children[0]);
+while(menuG.children.length)menuG.remove(menuG.children.at(0));
 menuG.add(new THREE.AmbientLight(0x1e293b,1.1));
 const fl=new THREE.PointLight(0xe0f2fe,1.6,12); fl.position.set(0.4,2.2,3.2); menuG.add(fl);
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshLambertMaterial({color:0x0f1f12})); gnd.rotation.x=-1.57; menuG.add(gnd);
@@ -218,11 +217,11 @@ camera.position.set(0,1.65,4.2); camera.rotation.set(-0.05,0.08,0); fpG.visible=
 }
 function startGame(m){
 initAudio(); closeModals(); mode=m; menuG.visible=false; worldG.visible=true;
-while(worldG.children.length)worldG.remove(worldG.children[0]);
-['menu-ui','end'].forEach(id=>document.getElementById(id).classList.add('hidden'));
-['hud','joy','r-ctrl'].forEach(id=>document.getElementById(id).classList.remove('hidden'));
+while(worldG.children.length)worldG.remove(worldG.children.at(0));
+new Array('menu-ui','end').forEach(id=>document.getElementById(id).classList.add('hidden'));
+new Array('hud','joy','r-ctrl').forEach(id=>document.getElementById(id).classList.remove('hidden'));
 document.getElementById('vig').classList.remove('chase');
-col=0; stam=100; chaseT=0; tpT=0; plr.x=0; plr.z=0; plr.yaw=0; plr.pitch=0; custards=[]; obs=[]; remotes={};
+col=0; stam=100; chaseT=0; tpT=0; plr.x=0; plr.z=0; plr.yaw=0; plr.pitch=0; custards=new Array(); obs=new Array(); remotes={};
 worldG.add(new THREE.AmbientLight(0x1e293b,0.9));
 if(mode==='campaign'){
 totC=10; buildMap(false,false);
@@ -251,9 +250,9 @@ for(let gx=-32;gx<=32;gx+=16) for(let gz=-32;gz<=32;gz+=16){ if(Math.hypot(gx,gz
 }
 }
 function resetArms(){ lArm.position.set(-0.34,-0.32,-0.38); rArm.position.set(0.32,-0.28,-0.38); }
-function backToMenu(){ gState='menu'; worldG.visible=false; menuG.visible=true; ['hud','joy','r-ctrl','end'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('menu-ui').classList.remove('hidden'); document.getElementById('vig').classList.remove('chase'); if(cGain&&actx)cGain.gain.setTargetAtTime(0,actx.currentTime,0.1); setupMenu(); }
+function backToMenu(){ gState='menu'; worldG.visible=false; menuG.visible=true; new Array('hud','joy','r-ctrl','end').forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('menu-ui').classList.remove('hidden'); document.getElementById('vig').classList.remove('chase'); if(cGain&&actx)cGain.gain.setTargetAtTime(0,actx.currentTime,0.1); setupMenu(); }
 const jZ=document.getElementById('joy'), jK=document.getElementById('knob');
-jZ.addEventListener('touchstart',e=>{e.preventDefault();jId=e.changedTouches[0].identifier;},{passive:false});
+jZ.addEventListener('touchstart',e=>{e.preventDefault();jId=e.changedTouches.item(0).identifier;},{passive:false});
 jZ.addEventListener('touchmove',e=>{e.preventDefault();for(let t of e.changedTouches)if(t.identifier===jId){const r=jZ.getBoundingClientRect(),dx=t.clientX-(r.left+60),dy=t.clientY-(r.top+60),d=Math.min(Math.hypot(dx,dy),42),a=Math.atan2(dy,dx);joyV.x=(Math.cos(a)*d)/42;joyV.y=(Math.sin(a)*d)/42;jK.style.transform=translate(${joyV.x*34}px,${joyV.y*34}px);}},{passive:false});
 const eJoy=e=>{for(let t of e.changedTouches)if(t.identifier===jId){jId=null;joyV={x:0,y:0};jK.style.transform='translate(0,0)';}};
 jZ.addEventListener('touchend',eJoy); jZ.addEventListener('touchcancel',eJoy);
@@ -264,12 +263,12 @@ const eLook=e=>{for(let t of e.changedTouches)if(t.identifier===lId)lId=null;};
 cvEl.addEventListener('touchend',eLook); cvEl.addEventListener('touchcancel',eLook);
 const rB=document.getElementById('run-btn'); rB.addEventListener('touchstart',e=>{e.preventDefault();sprint=true;},{passive:false}); rB.addEventListener('touchend',()=>sprint=false);
 function takeCustard(i,loc){
-const c=custards[i]; if(!c||c.taken)return; c.taken=true; c.mesh.visible=false; col++; tone(540,0.2,'sine',0.1,780);
+const c=custards.at(i); if(!c||c.taken)return; c.taken=true; c.mesh.visible=false; col++; tone(540,0.2,'sine',0.1,780);
 document.getElementById('obj-cnt').textContent=Custards: ${col} / ${totC};
 if(loc&&mode==='mp')sendNet({type:'take',i});
 if(mode==='campaign'&&col<10&&mState!=='chase'){
 if(Math.random()<0.3){ mState='chase'; chaseT=14; tpT=5.5; monster.position.set(plr.x+Math.sin(plr.yaw)*14,0,plr.z+Math.cos(plr.yaw)*14); monster.visible=true; tone(600,0.8,'sawtooth',0.15,220); document.getElementById('vig').classList.add('chase'); showSub(Math.random()<0.5?"Guardian: HEY!":"Guardian: Tinky-Winky?!"); }
-else if(Math.random()<0.8){ showSub(["Guardian: Who's that?","Guardian: Ugh... Did I imagine it?","Guardian: I saw movement."][Math.floor(Math.random()*3)]); }
+else if(Math.random()<0.8){ const l=new Array("Guardian: Who's that?","Guardian: Ugh... Did I imagine it?","Guardian: I saw movement."); showSub(l.at(Math.floor(Math.random()*3))); }
 }
 }
 function endGame(win,t,d){ gState='end'; document.getElementById('vig').classList.remove('chase'); if(cGain&&actx)cGain.gain.setTargetAtTime(0,actx.currentTime,0.1); const e=document.getElementById('end'); e.className=win?'win':'lose'; e.classList.remove('hidden'); document.getElementById('e-title').textContent=t; document.getElementById('e-desc').textContent=d; }
@@ -289,7 +288,7 @@ else { gState='play'; showSub("Guardian: Ugh... How did I end up here?.. Okay, a
 if(csT<1){ camera.rotation.set(-0.35,plr.yaw,0); }
 else if(csT<2.2){ plr.x-=Math.sin(plr.yaw)dt; plr.z-=Math.cos(plr.yaw)dt; camera.position.set(plr.x,1.65,plr.z); }
 else if(csT<3.4){ camera.rotation.set(-0.1,plr.yaw+Math.sin((csT-2.2)6)0.5,0); }
-else if(csT<3.9){ const c=custards[lastCIdx]; if(c&&!c.taken){c.taken=true;c.mesh.visible=false;col=10;document.getElementById('obj-cnt').textContent='Custards: 10 / 10';tone(600,0.8,'sawtooth',0.15,220);} }
+else if(csT<3.9){ const c=custards.at(lastCIdx); if(c&&!c.taken){c.taken=true;c.mesh.visible=false;col=10;document.getElementById('obj-cnt').textContent='Custards: 10 / 10';tone(600,0.8,'sawtooth',0.15,220);} }
 else if(csT<4.5){ camera.rotation.set(0,plr.yaw+((csT-3.9)/0.6)3.14,0); }
 else { plr.yaw+=3.14; gState='play'; mState='final'; tpT=5; monster.position.set(plr.x-Math.sin(plr.yaw)13,0,plr.z-Math.cos(plr.yaw)13); monster.visible=true; document.getElementById('vig').classList.add('chase'); showSub("Guardian: RUN TO THE MOUNTAINS!"); }
 } else if(csP==='caught'){
